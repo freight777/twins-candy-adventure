@@ -57,6 +57,12 @@
     #who .who-list button.add { font-size: 48px; color: #7b3fa0; background: #fff; border: 4px dashed #d9c4f0; }
     #who .who-list small { position: absolute; left: 50%; bottom: -22px; transform: translateX(-50%); font-size: 16px; color: #5a2a6b; white-space: nowrap; }
     @media (max-width: 600px) { #who .who-list button { width: 72px; height: 72px; font-size: 40px; } }
+    #a2hs { position: fixed; left: 50%; transform: translateX(-50%); bottom: max(12px, env(safe-area-inset-bottom)); width: min(92vw, 640px); z-index: 20;
+      display: flex; align-items: center; gap: 12px; background: #fff; color: #4b2a6b; border-radius: 18px; padding: 10px 12px 10px 16px; box-shadow: 0 6px 0 #0002; font-size: 16px; }
+    #a2hs[hidden] { display: none; }
+    body.a2hs-on { padding-bottom: 130px; }                       /* room under the last game while the note shows */
+    #a2hs a { color: #7a4ed1; }
+    #a2hs button { flex: none; width: 40px; height: 40px; border: 0; border-radius: 50%; background: #eee3ff; color: #4b2a99; font: inherit; font-size: 18px; cursor: pointer; }
     #grownups { position: fixed; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); width: 52px; height: 52px; border-radius: 50%; border: 0; background: #ffffffaa; font-size: 26px; box-shadow: 0 3px 0 #0002; cursor: pointer; }
   </style>
 </head>
@@ -114,6 +120,7 @@
       </a>
     </div>
   </main>
+  <aside id="a2hs" hidden><span>Grown-ups: tap <b>Share</b> then <b>Add to Home Screen</b> to keep the games and their stickers on this device. <a href="./about.html">Why?</a></span><button type="button" aria-label="Close">&#10005;</button></aside>
   <script type="module" src="/src/hub.js"></script>
 </body>
 </html>

@@ -48,6 +48,17 @@ function picker(first) {
 }
 me.addEventListener('click', () => { unlock(); sfx.pop(); picker(false); });
 showMe();
+// a note for grown-ups in Safari when the games are not on the Home Screen (U5); ✕ hides it for good
+{
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const installed = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  let gone = false; try { gone = localStorage.getItem('ae:a2hs') === 'no'; } catch { /* private mode */ }
+  const note = document.getElementById('a2hs');
+  if (note && ios && !installed && !gone) {
+    note.hidden = false; document.body.classList.add('a2hs-on');
+    note.querySelector('button').addEventListener('click', () => { note.hidden = true; document.body.classList.remove('a2hs-on'); try { localStorage.setItem('ae:a2hs', 'no'); } catch { /* private mode */ } });
+  }
+}
 if (isNewDevice()) picker(true);
 
 // each game card wears a gold dot for every sticker found in that game (by any player on this device)
