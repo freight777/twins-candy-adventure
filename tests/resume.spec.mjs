@@ -44,6 +44,7 @@ for (const [page, name] of [['uni.html', 'uniGame'], ['mermaid.html', 'mermaidGa
   assert.ok(back.stars >= saved.stars, `${page}: the stars are back`);
   assert.deepEqual(back.houses, saved.houses, `${page}: finished houses stay finished`);
   assert.equal(await p.locator('.fr.met').count(), 2, `${page}: the top bar shows who joined`); checks += 5;
+  if (name === 'mermaidGame') { assert.equal(await p.evaluate(() => window.mermaidGame.S.kind), 2, 'mermaid: the friends already helped still count towards Kind heart'); checks++; }
   // 3. an old run (over 6 hours) is not resumed
   await p.evaluate(([k, v]) => localStorage.setItem(k, v), [keys[0], JSON.stringify({ ...saved, at: Date.now() - 7 * 3600e3 })]);
   await p.goto(`${base}/${page}`, { waitUntil: 'domcontentloaded', timeout: 60_000 }); await ready(p, name);

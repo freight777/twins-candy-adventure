@@ -67,6 +67,7 @@ const G = createBoardGame({
     wake: (p, dt) => { if (Math.random() < dt * 25) bubblesAt(_q.copy(p).add(_r.set(rand(-.5, .5), rand(-1.5, .5), rand(-.5, .5))), 1); },
     stop: async (i) => { const pearl = W.pearls.find((p) => p.tile === i); if (pearl) await treat(pearl); },
     onFriend: kindness,
+    resume(r) { G.S.kind = r.met.length; },                                       // every friend who joined was helped first
     tapWorld(ray) {                                                               // (an easter egg: a crab in a clam)
       const pr = W.pearls.find((p) => ray.intersectObject(p.group, true).length); if (!pr || pr.crab) return;
       const c = pr.crab = emojiSprite('\u{1F980}', 1.6); c.position.set(0, 1.2, .6); pr.group.add(c); sfx.giggle(); earn(activeId(), 'egg-crab');

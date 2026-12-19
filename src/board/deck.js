@@ -135,6 +135,7 @@ export function createBoardGame(cfg) {
     }
     S.housesDone = new Set(r.houses || []);
     if (r.stars) addStars(r.stars);
+    if (hooks.resume) hooks.resume(r);                                       // the game's own run state (Mermaid: friends helped)
   }
   function placeHero(u) { const p = pathPos(u), t = pathTan(u); G.hero.root.position.copy(p); G.hero.root.rotation.set(0, Math.atan2(t.x, t.z), 0); S.u = u; }
   function addStars(n) {
