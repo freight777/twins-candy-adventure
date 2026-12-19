@@ -14,6 +14,7 @@ import { holdGate, tapHome } from '../engine/gate.js';
 import { applyBedtime } from '../engine/bedtime.js';
 import { unlock, say, voice, setMuted, setVoices } from '../audio.js';
 import { active, activeId, label, rename } from '../engine/players.js';
+import { earn } from '../engine/sticker.js';
 import { sfxSprite, note } from '../engine/sfxsprite.js';
 import { BOOKS, KINDS, THEMES, bookById } from './books.js';
 import { artURL, slug, stickerWord } from './themes.js';
@@ -224,6 +225,7 @@ function pageDone(r, spec, hints) {
   const trophy = markDone(r.book, r.n);
   nudgeSkill(spec.type, hints);
   setTimeout(() => (trophy ? talk('A new trophy!', { priority: 2 }) : praise()), 1500);
+  if (trophy) setTimeout(() => { earn(activeId(), 'shelf-trophy'); if (Object.keys(save.trophies).length >= 5) earn(activeId(), 'shelf-five'); }, 3500);   // stickers (U3)
 }
 function wireFinish(r, spec) {
   const finish = app.querySelector('.finish');
@@ -294,7 +296,7 @@ function showSticker(r, spec) {
     spec, picName: name, picture: jersey ? jerseyFor(r) : null, word, saved: st?.placed || [], sfx, voice, say: (w) => talk(w), themeCover: t.cover, finishCard: FINISH, labels: save.settings.labels,
     onSave: (placed) => setPage(id, { placed }),
     onDone: (fresh) => {
-      if (fresh) { setPage(id, { done: true }); pageDone(r, spec, 0); if (!jersey) { save.album = { ...(save.album || {}), [name]: true }; commit(); } sfx.play('done', { vary: false }); setTimeout(() => sfx.play('stamp'), 1200); }
+      if (fresh) { setPage(id, { done: true }); pageDone(r, spec, 0); if (!jersey) { save.album = { ...(save.album || {}), [name]: true }; commit(); if (Object.keys(save.album).length >= 10) setTimeout(() => earn(activeId(), 'shelf-album'), 3500); } sfx.play('done', { vary: false }); setTimeout(() => sfx.play('stamp'), 1200); }
       addStamp(); setTimeout(() => app.querySelector('.finish')?.classList.remove('hidden'), fresh ? 1800 : 0);
     },
   });

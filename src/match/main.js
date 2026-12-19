@@ -16,7 +16,9 @@ import { sfxSprite } from '../engine/sfxsprite.js';
 import { createGame, play, remaining, bestMove } from './game/engine.js';
 import { makeLevel } from './game/levels.js';
 import { THEMES, lessonOne } from './themes.js';
-import { save, won, markWon, current, open } from './save.js';
+import { save, won, markWon, current, open, wonCount } from './save.js';
+import { earn } from '../engine/sticker.js';
+import { activeId } from '../engine/players.js';
 import { showDoors, friendName, artSrc } from './screens/doors.js';
 import { buildMap, showCharms } from './screens/map.js';
 import { showGrownups } from './screens/grownups.js';
@@ -236,6 +238,7 @@ async function startDoor(id) {
         if (first) say(j === 9 ? 'A new friend!' : 'A new charm!', theme.voice, { priority: 2 });
         $('#prize').classList.remove('flown'); void $('#prize').offsetWidth; $('#prize').classList.add('flown');
         if (j === 9 && first) setTimeout(() => say(`You finished ${land.name}!`, theme.voice, { priority: 2 }), 1600);
+        if (j === 9 && first) setTimeout(() => { earn(activeId(), `match-${id}-land`); if (wonCount(id) >= 100) earn(activeId(), `match-${id}-all`); }, 3600);   // stickers (U3)
       }, 900);
     }, 1400);
   }

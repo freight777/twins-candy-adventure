@@ -20,6 +20,7 @@ import { createPhysics } from './physics.js';
 import { makeToy, plushMaterials, setFurLayers, furShown, forgetToy, makeGolden, makeSparkly, twinkle, unicorn, mermaid, star, heart, rainbow, starfish, shell, fish, bunny, kitty, seahorse, octopus, dragon, turtle } from './plush.js';
 import { keepGame } from '../engine/offline.js';
 import { activeId, label, playerById, players, joinNames } from '../engine/players.js';
+import { earn } from '../engine/sticker.js';
 keepGame('claw');                                                  // its own files, quietly, for next time offline (U1)
 
 const $ = (s) => document.querySelector(s);
@@ -197,7 +198,7 @@ const shelfOf = (who) => { const ps = players(), i = Math.max(0, ps.findIndex((p
 const face = (who, tag = 'span', cls = '') => { const s = shelfOf(who); return `<${tag} class="initial av${cls}" style="background:${s.color}">${s.avatar}</${tag}>`; };
 const KINDS = { unicorn, mermaid, star, heart, rainbow, starfish, shell, fish, bunny, kitty, seahorse, octopus, dragon, turtle };
 const collection = (who) => store.get(`clawShelf:${who}`, []);
-function keepToys(who, toys) { if (!who || !toys.length) return; const all = collection(who); toys.forEach((t) => all.push({ k: t.userData.toy.kind, s: t.userData.toy.seed, g: !!t.userData.golden, ...(t.userData.sparkly ? { h: true } : {}) })); store.set(`clawShelf:${who}`, all.slice(-500)); }
+function keepToys(who, toys) { if (!who || !toys.length) return; const all = collection(who); toys.forEach((t) => all.push({ k: t.userData.toy.kind, s: t.userData.toy.seed, g: !!t.userData.golden, ...(t.userData.sparkly ? { h: true } : {}) })); store.set(`clawShelf:${who}`, all.slice(-500)); earn(who, 'claw-first'); if (all.length >= 10) earn(who, 'claw-ten'); }   // stickers (U3)
 const shelfToys = [], shelfExtras = [];
 let _ped = null;
 /** a round pedestal with a gold rim and a warm glow on top (shared geometry and materials) */
