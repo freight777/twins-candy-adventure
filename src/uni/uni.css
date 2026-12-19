@@ -1,0 +1,18 @@
+/* Uni's forest colours for the shared board-game look (src/board/board.css) */
+:root {
+  --bg: #c9a8ff;
+  --loading: linear-gradient(#a8b8ff, #ffd2ea);
+  --ink: #b05ad8;
+  --logo-drop: #6a2a9a;
+  --play: radial-gradient(circle at 35% 30%, #d8b8ff, #9a5cf0 70%);
+  --play-shadow: #5a2aa0;
+  --score: #b05ad8;
+  --accent: #c79bff;
+  --accent-dark: #7a4ed1;
+  --card-bg: linear-gradient(160deg, #c9a8ff, #ff9ecb);
+  --card-2: #b890f0;
+  --card-3: #8a60d0;
+  --card-glow: #c9a8ff;
+  --btn: linear-gradient(#b890f0, #8a50e0);
+  --btn-shadow: #5a2aa0;
+}

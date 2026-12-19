@@ -1,0 +1,46 @@
+/* Shared page furniture for every game: fonts, the loading screen. Imported by each game's entry script. */
+@import './fonts.css';
+
+/* loading screen: something bouncing to look at within a moment of opening, and a bar that fills as the world loads */
+.loading { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+  background: linear-gradient(#9fe0ff, #ffe3f4); color: #fff; font-family: Fredoka, system-ui, sans-serif; transition: opacity .5s; }
+.loading.done { opacity: 0; pointer-events: none; }
+.loading .l-home { position: absolute; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); width: 60px; height: 60px; border-radius: 50%; background: #fff;
+  display: flex; align-items: center; justify-content: center; font-size: 32px; text-decoration: none; box-shadow: 0 3px 0 rgba(0, 0, 0, .15); -webkit-tap-highlight-color: transparent; }
+.loading .bouncer { font-size: 96px; line-height: 1; animation: ld-bounce .7s ease-in-out infinite alternate; }
+.loading .l-text { font-size: 26px; font-weight: 700; text-shadow: 0 3px 0 rgba(0, 0, 0, .18); text-align: center; padding: 0 16px; }
+.loading .bar { width: min(60vw, 360px); height: 18px; border-radius: 9px; background: rgba(255, 255, 255, .55); overflow: hidden; box-shadow: inset 0 2px 0 rgba(0, 0, 0, .08); }
+.loading .bar i { display: block; height: 100%; width: 3%; border-radius: 9px; background: #ff5fb3; transition: width .25s; }
+@keyframes ld-bounce { from { transform: translateY(0); } to { transform: translateY(-28px) rotate(8deg); } }
+
+/* "turn the iPad": an upright tablet that turns on its side, shown only when held in portrait */
+.turn { position: fixed; inset: 0; z-index: 90; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 28px; background: linear-gradient(#9fe0ff, #ffd6ee); }
+.turn-pad { width: 120px; height: 168px; border-radius: 18px; border: 10px solid #fff; background: #ff9ad5; box-shadow: 0 8px 0 rgba(0,0,0,.15); animation: turn-it 2.4s ease-in-out infinite; display: flex; align-items: flex-end; justify-content: center; }
+.turn-pad i { width: 16px; height: 16px; margin-bottom: 6px; border-radius: 50%; background: #fff; }
+.turn-arrow { font-size: 72px; color: #fff; text-shadow: 0 4px 0 rgba(0,0,0,.15); animation: turn-spin 2.4s ease-in-out infinite; }
+@keyframes turn-it { 0%, 25% { transform: rotate(0); } 55%, 100% { transform: rotate(-90deg); } }
+@keyframes turn-spin { 0%, 25% { transform: rotate(0); } 55%, 100% { transform: rotate(-200deg); } }
+@media (orientation: portrait) and (max-aspect-ratio: 4/5) { .turn { display: flex; } }
+
+/* hold-to-open (engine/gate.js): a pink ring fills around the button while it is held */
+@property --gate-p { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+.gate { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: none; }
+.gate::after { content: ''; position: absolute; inset: -7px; border-radius: 50%; pointer-events: none; opacity: 0;
+  background: conic-gradient(#ff5fb3 var(--gate-p), rgba(255, 255, 255, .6) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px)); }
+.gate.holding::after { opacity: 1; animation: gate-fill var(--gate-ms, 2s) linear forwards; }
+@keyframes gate-fill { from { --gate-p: 0%; } to { --gate-p: 100%; } }
+button#home { border: 0; padding: 0; margin: 0; font-family: inherit; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
+/* a new sticker (engine/sticker.js): pops up big, then flies off to the corner */
+.stk-toast { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.stk-card { width: min(42vw, 260px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #fff, #fff4fb 60%, #ffd6ee); box-shadow: 0 0 0 10px #fff, 0 0 0 18px #ffc93c, 0 18px 40px rgba(0,0,0,.25), 0 0 80px 30px rgba(255,236,150,.8);
+  display: flex; align-items: center; justify-content: center; animation: stk-in .6s cubic-bezier(.3,1.6,.5,1) both; }
+.stk-card span { font-size: min(24vw, 150px); line-height: 1; animation: stk-wiggle 1.2s ease-in-out .6s 2; }
+.stk-toast.fly .stk-card { transition: transform .8s cubic-bezier(.6,0,.8,.4), opacity .8s; transform: translate(42vw, -42vh) scale(.15) rotate(30deg); opacity: 0; }
+@keyframes stk-in { from { transform: scale(.1) rotate(-30deg); opacity: 0; } }
+@keyframes stk-wiggle { 25% { transform: rotate(-10deg) scale(1.08); } 75% { transform: rotate(10deg) scale(1.08); } }
+
+/* Fluent Emoji pictures in place of the system emoji (engine/fluent.js) */
+img.fe { display: inline-block; width: 1.18em; height: 1.18em; vertical-align: -.22em; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }

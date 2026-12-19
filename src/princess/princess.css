@@ -1,0 +1,100 @@
+:root { --pink:#ff7eb6; --gold:#ffc93c; --ink:#5a2a6b; --tw:min(40vw,56vh); }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; }
+html,body { margin:0; height:100%; overflow:hidden; font-family:'Fredoka',system-ui,sans-serif; color:var(--ink); background:#ffd1ec; touch-action:manipulation; overscroll-behavior:none; }
+.hidden { display:none !important; }
+svg { display:block; }
+#scene { position:fixed; inset:0; background:#f3dcc4; overflow:hidden; }
+#wall { position:absolute; left:0; right:0; top:0; bottom:30%; }
+#floor { position:absolute; left:0; right:0; bottom:0; height:30%; }
+#wall svg, #floor svg { width:100%; height:100%; }
+.flame { transform-box:fill-box; transform-origin:50% 100%; animation:flicker .9s ease-in-out infinite alternate; }
+@keyframes flicker { from { transform:scale(1,1) } to { transform:scale(.85,1.15) } }
+/* the chandelier flames: small elements of their own over the wall, so flickering never repaints the big wall picture */
+#flames { position:absolute; inset:0; pointer-events:none; }
+.chandelier { position:absolute; width:16vmin; height:14vmin; transform:translate(-50%,-40%); border:0; background:none; pointer-events:auto; cursor:pointer; }
+.flame-x.jingle { animation-duration:.12s; }
+.bat { position:fixed; font-size:clamp(40px,7vw,70px); z-index:9; pointer-events:none; animation:batfly 2.6s ease-in forwards; }
+@keyframes batfly { 0% { transform:translate(-50%,-50%) scale(.3); } 20% { transform:translate(-40%,-20%) scale(1) rotate(-10deg); } 50% { transform:translate(10vw,-30%) rotate(10deg); } 100% { transform:translate(60vw,-60vh) rotate(-20deg) scale(.6); opacity:.2; } }
+#butler.dance .b-body { animation:breakdance 1.3s ease-in-out 4 !important; transform-origin:50% 60%; }
+@keyframes breakdance { 0% { transform:rotate(0); } 25% { transform:rotate(-20deg) translateY(-6%); } 50% { transform:rotate(180deg) translateY(4%); } 75% { transform:rotate(340deg) translateY(-6%); } 100% { transform:rotate(360deg); } }
+.flame-x { position:absolute; transform:translate(-50%,-50%); border-radius:50% 50% 50% 50% / 62% 62% 38% 38%; background:radial-gradient(circle at 50% 72%, #fff8d0 0, #ffd04a 45%, #ff9a2a 100%);
+  box-shadow:0 0 10px 3px rgba(255,200,58,.5); animation:flick .9s ease-in-out infinite alternate; will-change:transform; }
+.flame-x:nth-child(3n) { animation-duration:1.15s; } .flame-x:nth-child(3n+1) { animation-duration:.8s; }
+@keyframes flick { from { transform:translate(-50%,-50%) scale(1,1) } to { transform:translate(-50%,-56%) scale(.86,1.14) } }
+.steam { animation:steam 2.4s ease-in-out infinite alternate; }
+@keyframes steam { from { opacity:.25; transform:translateY(2px) } to { opacity:.75; transform:translateY(-3px) } }
+
+/* staff wandering around the back of the hall */
+#staff { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+.walker { position:absolute; left:0; aspect-ratio:120/260; animation:wander var(--dur) linear var(--delay) infinite; }
+.walker.rev { animation-name:wanderrev; }
+.walker > div { width:100%; height:100%; animation:step .62s ease-in-out infinite alternate; transform-origin:50% 100%; }
+.walker svg, #butler svg, #courier svg, #princess svg, #plate svg, .w-food svg, #tablesvg svg { width:100%; height:100%; overflow:visible; }
+@keyframes wander { from { transform:translateX(-24vw) } to { transform:translateX(112vw) } }
+@keyframes wanderrev { from { transform:translateX(112vw) } to { transform:translateX(-24vw) } }
+@keyframes step { from { transform:translateY(0) rotate(-1.6deg) } to { transform:translateY(-2.4%) rotate(1.6deg) } }
+
+#home { position:absolute; top:12px; right:14px; width:clamp(44px,7vw,60px); height:clamp(44px,7vw,60px); border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:clamp(22px,4vw,32px); text-decoration:none; box-shadow:0 3px 0 #0002; z-index:10; }
+#stars { position:absolute; top:12px; left:14px; background:#fff; border-radius:24px; padding:6px 12px; box-shadow:0 3px 0 #0002; z-index:2; }
+/* the dishes served, as a ten-frame of stars */
+#stars .sf { display:grid; grid-template-columns:repeat(5,1fr); gap:1px 3px; }
+#stars .sf i { font-style:normal; font-size:clamp(16px,2.8vw,28px); line-height:1.1; opacity:.22; filter:grayscale(1); transition:opacity .2s, filter .2s; }
+#stars .sf i.on { opacity:1; filter:none; animation:popin .4s backwards; }
+@keyframes popin { from { transform:scale(.3); opacity:0; } }
+/* her order, in a speech bubble above her */
+#wish { position:absolute; left:2%; bottom:calc(6% + min(22vw,26vh) * 1.78); background:#fff; border-radius:26px; padding:8px 14px; box-shadow:0 5px 0 #0002, 0 0 0 5px var(--gold); z-index:6; animation:bubble .35s cubic-bezier(.3,1.6,.5,1); }
+#wish::after { content:''; position:absolute; left:34%; bottom:-15px; border:15px solid transparent; border-top-color:#fff; border-bottom:0; }
+#wish .w-food { width:clamp(70px,12vw,112px); height:clamp(70px,12vw,112px); display:flex; align-items:center; justify-content:center; }
+#wish .w-food svg { width:100%; height:100%; }
+@keyframes bubble { from { transform:scale(.4); opacity:0; } }
+.dish-emoji { font-size:clamp(46px,8vw,86px); line-height:1; display:flex; align-items:center; justify-content:center; width:100%; height:100%; }
+/* the feast: every dish back on the table */
+#feast { position:absolute; left:2%; right:2%; bottom:56%; display:flex; justify-content:center; flex-wrap:wrap; gap:0 1%; }
+#feast > div { width:18%; aspect-ratio:1; margin-bottom:-6%; animation:popin .5s cubic-bezier(.3,1.6,.5,1) backwards; }
+#feast svg { width:100%; height:100%; }
+#feast .dish-emoji { font-size:clamp(30px,5vw,56px); }
+#again { position:absolute; left:0; right:0; bottom:10%; display:flex; justify-content:center; gap:5vw; z-index:9; }
+#again button, #again a { width:clamp(90px,15vw,136px); height:clamp(90px,15vw,136px); border-radius:50%; border:6px solid #fff; background:var(--pink); color:#fff; font-size:clamp(44px,7vw,68px);
+  display:flex; align-items:center; justify-content:center; text-decoration:none; box-shadow:0 8px 0 #a0316a; cursor:pointer; animation:pulse 1.4s ease-in-out infinite; }
+#again a { background:#8fd3ff; box-shadow:0 8px 0 #2a7ab8; animation-delay:.7s; }
+/* the shared quiz shows cookies and glasses as pictures */
+body .aeq-choice.art svg { height:100%; width:auto; max-width:100%; display:block; margin:auto; }
+
+#princess { position:absolute; left:3%; bottom:5%; width:min(22vw,26vh); aspect-ratio:240/420; transform-origin:50% 100%; }
+#princess.cheer { animation:cheer .6s ease 2; }
+#princess.sad { animation:nod .5s ease; }
+@keyframes cheer { 0%,100%{transform:translateY(0) rotate(0)} 40%{transform:translateY(-5%) rotate(-3deg)} 70%{transform:translateY(-2.5%) rotate(3deg)} }
+@keyframes nod { 0%,100%{transform:rotate(0)} 30%{transform:rotate(-2.5deg)} 70%{transform:rotate(2.5deg)} }
+
+#table { position:absolute; right:3%; bottom:4%; width:var(--tw); aspect-ratio:420/200; }
+#plate { position:absolute; left:34%; width:32%; aspect-ratio:1; bottom:58%; transition:transform .35s cubic-bezier(.3,1.6,.5,1), opacity .5s; transform:scale(0); transform-origin:50% 90%; }
+#plate.in { transform:scale(1); }
+#plate.eat svg { animation:bite .5s ease 3 forwards; transform-origin:50% 90%; }
+@keyframes bite { 0%{transform:scale(1)} 100%{transform:scale(.7)} }
+#plate.gone { opacity:0; }
+
+/* the butler walks in from the right carrying the food */
+#butler, #courier { position:absolute; bottom:3%; right:calc(3% + var(--tw) + 1vw); height:min(48vh,64vw); aspect-ratio:120/260; transform:translateX(90vw); z-index:4; transition:transform var(--walk, 1.7s) linear; }
+#courier { height:min(38vh,50vw); }
+#butler.in, #courier.in { transform:translateX(0); }
+#butler.out, #courier.out { transform:translateX(90vw); transition:transform var(--walk, 1.7s) linear; }
+#butler.walking .b-body, #courier.walking .b-body { animation:step .5s ease-in-out infinite alternate; transform-origin:50% 100%; }
+#butler.bow .b-body, #courier.bow .b-body { animation:bow .7s ease; transform-origin:50% 100%; }
+#butler .b-body, #courier .b-body { width:100%; height:100%; }
+@keyframes bow { 0%,100%{transform:rotate(0)} 40%,60%{transform:rotate(9deg) translateY(2%)} }
+#butler .b-food { position:absolute; left:23%; width:54%; aspect-ratio:1; bottom:36%; }
+#butler.set .b-food { display:none; }
+#butler .b-food svg { width:100%; height:100%; }
+
+#hearts { position:absolute; inset:0; pointer-events:none; z-index:5; }
+.heart { position:absolute; bottom:46%; font-size:clamp(24px,5vw,44px); animation:floatup 1.8s ease-out forwards; }
+@keyframes floatup { to { transform:translateY(-35vh) rotate(20deg); opacity:0; } }
+#start { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:#ffd1ecd9; z-index:8; }
+#start .card { text-align:center; }
+.logo-small { font-size:clamp(22px,5vw,44px); font-weight:700; color:#c2185b; }
+.logo-big { font-size:clamp(40px,10vw,96px); font-weight:700; line-height:1; color:#fff; -webkit-text-stroke:3px #c2185b; paint-order:stroke fill; text-shadow:0 5px 0 #c2185b; }
+#go { margin-top:22px; width:clamp(90px,18vw,150px); height:clamp(90px,18vw,150px); border-radius:50%; border:0; background:var(--pink); color:#fff; font-size:clamp(44px,9vw,76px); box-shadow:0 8px 0 #a0316a; cursor:pointer; animation:pulse 1.4s ease infinite; }
+@keyframes pulse { 50%{transform:scale(1.08)} }
+/* the shared quiz card sits to the right so the princess stays in view while she orders */
+body .aeq { justify-content:flex-end; padding-right:2vw; }
+body .aeq-card { width:min(74vw, 900px); }

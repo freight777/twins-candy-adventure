@@ -1,0 +1,10 @@
+﻿node_modules
+# raw-assets: the zips and the sound folders are kept; the unzipped 3D kits are copies of their zips
+raw-assets/kenney-food/
+raw-assets/kenney-nature/
+dist
+.DS_Store
+*.log
+shots
+# the private word list (tools/check-private.mjs): written by the owner on the build machine, never committed
+.private-words
