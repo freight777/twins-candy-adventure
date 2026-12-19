@@ -8,6 +8,7 @@ import { UNITS, unitLabel } from './learn/code.js';
 import { holdGate } from './engine/gate.js';
 import { voice, unlock, setVoices, voicesEnabled, isMuted, setMuted } from './audio.js';
 import { keep, status } from './engine/offline.js';
+import { makeBackup, readBackup, restoreBackup, keepForGood, ourKeys } from './engine/backup.js';
 
 const $ = (s) => document.querySelector(s);
 fluentPage();
@@ -133,4 +134,25 @@ async function offlineUI() {
   };
   show().catch(() => { st.textContent = 'Not available here.'; btn.hidden = true; });
 }
-render(); settingsUI(); soundsUI(); offlineUI();
+/** U5: keep the data for good where the browser allows it, and a backup file to save and put back */
+async function backupUI() {
+  const st = $('#backup-status'), file = $('#backup-file');
+  const kept = await keepForGood();
+  st.textContent = kept ? 'This device keeps the progress for good.' : "Safari can clear a website's data after a few weeks unused: add the games to the Home Screen, and save a backup now and then.";
+  $('#backup-save').onclick = () => {
+    const a = document.createElement('a'), url = URL.createObjectURL(new Blob([makeBackup()], { type: 'application/json' }));
+    a.href = url; a.download = `games-backup-${new Date().toISOString().slice(0, 10)}.json`; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    st.textContent = `Backup saved (${ourKeys().length} things remembered).`;
+  };
+  $('#backup-load').onclick = () => file.click();
+  file.onchange = async () => {
+    const f = file.files[0]; file.value = ''; if (!f) return;
+    try {
+      const b = readBackup(await f.text()), when = b.at ? b.at.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }) : 'an unknown day';
+      if (!confirm(`Replace the progress on this device with the backup from ${when}? What is here now will be gone.`)) return;
+      restoreBackup(b); location.reload();
+    } catch (e) { st.textContent = e.message; }
+  };
+}
+render(); settingsUI(); soundsUI(); offlineUI(); backupUI();
