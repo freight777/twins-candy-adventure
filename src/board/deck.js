@@ -116,6 +116,26 @@ export function createBoardGame(cfg) {
   const glide = (o, a, b, k) => { o.position.lerpVectors(a, b, k); if (cfg.walk) o.position.y = Math.max(o.position.y, G.W.heightAt(o.position.x, o.position.z)); };
   const face = (c, p) => c.lookToward(p.x - c.root.position.x, p.z - c.root.position.z, 1);
   const markMet = (i) => { const b = document.querySelectorAll('.fr')[i]; if (b) b.classList.add('met'); };
+  // ---------------------------------------------------------------- a run in progress is kept for a while (Home is one tap)
+  const RUN_KEY = `ae:run:${cfg.debugName}`, RUN_MS = 6 * 3600e3;
+  const runKey = () => RUN_KEY + (cfg.reader ? `:${cfg.reader}` : '');
+  function keepRun() {
+    try { localStorage.setItem(runKey(), JSON.stringify({ at: Date.now(), idx: S.idx, stars: S.stars, met: G.friends.filter((f) => f.met).map((f) => f.i), houses: [...S.housesDone] })); } catch { /* private mode */ }
+  }
+  function dropRun() { try { localStorage.removeItem(runKey()); } catch { /* private mode */ } }
+  function savedRun() {
+    try { const r = JSON.parse(localStorage.getItem(runKey()) || 'null'); return r && Date.now() - r.at < RUN_MS && r.idx > 0 && r.idx < N - 1 ? r : null; } catch { return null; }
+  }
+  /** put the hero, the friends who joined, the stars and the finished houses back as they were */
+  function resumeRun(r) {
+    S.idx = r.idx; placeHero(r.idx / (N - 1));
+    for (const f of G.friends) if (r.met.includes(f.i)) {
+      f.met = true; markMet(f.i); S.followers.push(f);
+      f.u.root.position.copy(G.hero.root.position).add(side(pathTan(S.u)).multiplyScalar((f.side || 1) * 3));
+    }
+    S.housesDone = new Set(r.houses || []);
+    if (r.stars) addStars(r.stars);
+  }
   function placeHero(u) { const p = pathPos(u), t = pathTan(u); G.hero.root.position.copy(p); G.hero.root.rotation.set(0, Math.atan2(t.x, t.z), 0); S.u = u; }
   function addStars(n) {
     const before = S.stars; S.stars += n; ui.score(S.stars); $('#stars').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25)' }, { transform: 'scale(1)' }], 300);
@@ -197,14 +217,16 @@ export function createBoardGame(cfg) {
     const last = cfg.reader ? kid(cfg.reader).lastPlayed : 0;
     if (cfg.reader) startSession(cfg.reader);
     if (last && Date.now() - last > 3 * 864e5) { await ui.bubble(`${HERO.emoji} \u{1F496}`, 'Welcome back! I missed you!', HERO.voice, true, { priority: 2 }); await sleep(.3); }   // three days away
-    const [emoji, line, secs] = cfg.intro;
-    ui.bubble(emoji, line); sfx.chime(); await sleep(secs); ui.hideBubble();
+    const run = S.idx === 0 ? savedRun() : null;
+    if (run) { resumeRun(run); await ui.bubble(`${HERO.emoji} \u2728`, "Let's keep going!", HERO.voice, true, { priority: 2 }); await sleep(.3); ui.hideBubble(); }
+    else { const [emoji, line, secs] = cfg.intro; ui.bubble(emoji, line); sfx.chime(); await sleep(secs); ui.hideBubble(); }
     if (S.surprise && S.surprise.fresh) { S.surprise.fresh = false; G.face(G.hero, S.surprise.obj.position); await ui.bubble(S.surprise.emoji + ' \u2728', 'Look! Something new today!', HERO.voice, true, { priority: 2 }); await sleep(.5); ui.hideBubble(); }
     while (S.idx < N - 1) {
-      try { await takeTurn(); } catch (e) {                        // a hook that throws must not leave her with no deck to tap
+      try { await takeTurn(); keepRun(); } catch (e) {                        // a hook that throws must not leave her with no deck to tap
         console.error('turn failed', e); S.picking = S.waiting = false; ui.hideBubble(); await sleep(.5);
       }
     }
+    dropRun();
     await finale();
   }
 
@@ -325,7 +347,7 @@ export function createBoardGame(cfg) {
     S.house = H.create(key, {
       env: scene.environment, say, voice, sfx, who: cfg.reader, hero: HERO.voice, level: (strand) => levelOf(cfg.reader, strand),
       addStars: (n) => {
-        if (S.housesDone.has(key)) return; S.housesDone.add(key); addStars(n);
+        if (S.housesDone.has(key)) return; S.housesDone.add(key); addStars(n); keepRun();
         if (H.sticker && H.keys.every((k) => S.housesDone.has(k))) earn(cfg.reader, H.sticker);   // every house's game done
       },
       status: (txt) => { $('#mini .mp').textContent = txt; },
