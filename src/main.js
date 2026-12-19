@@ -31,6 +31,13 @@ const canvas = document.getElementById('c');
 const gfx = createPipeline(canvas, { exposure: 0.8, bloom: { strength: 0.1, radius: 0.45, threshold: 1.05 }, grade: { sat: 1.12, con: 1.06 } });
 const renderer = gfx.renderer;
 
+// a run in progress is kept for 6 hours by chapter (cat room, candy room, board): Home is one tap, so a stray tap must not cost the morning
+const RUN_KEY = 'ae:run:candy', RUN_MS = 6 * 3600e3, CHAPTERS = ['cat', 'chocolate', 'board'];
+const keepChapter = (name) => { try { if (CHAPTERS.includes(name)) localStorage.setItem(RUN_KEY, JSON.stringify({ at: Date.now(), scene: name })); else if (name === 'castle' || name === 'wake') localStorage.removeItem(RUN_KEY); } catch { /* private mode */ } };
+const savedChapter = () => { try { const r = JSON.parse(localStorage.getItem(RUN_KEY) || 'null'); return r && Date.now() - r.at < RUN_MS && CHAPTERS.includes(r.scene) ? r.scene : null; } catch { return null; } };
+/** the twins as they are by then: a unicorn and a mermaid from the candy room on (as the grown-ups' scene menu does) */
+const formsFor = (name) => { if (name === 'chocolate' || name === 'board' || name === 'castle' || name === 'warp' || name === 'wake') { game.party.orange.setForm('unicorn'); game.party.pink.setForm('mermaid'); } };
+
 const SCENES = { beach: BeachScene, fall: FallScene, cat: CatRoomScene, chocolate: ChocolateScene, board: BoardScene, castle: CastleScene, warp: WarpScene, wake: WakeScene };
 
 export const game = {
@@ -59,6 +66,7 @@ export const game = {
         game.current.name = name;
         resize();
         game.current.enter();
+        keepChapter(name);
       } catch (err) {
         console.error('Scene change failed:', err);
       }
@@ -99,8 +107,7 @@ SCENE_LIST.forEach(([label, name]) => {
   const b = document.createElement('button'); b.textContent = label;
   b.onclick = () => {
     parentEl.classList.add('hidden'); unlock(); game.started = true;
-    if (name === 'board' || name === 'castle' || name === 'warp' || name === 'wake') { game.party.orange.setForm('unicorn'); game.party.pink.setForm('mermaid'); }
-    if (name === 'chocolate') { game.party.orange.setForm('unicorn'); game.party.pink.setForm('mermaid'); }
+    formsFor(name);
     game.goto(name);
   };
   pscenes.appendChild(b);
@@ -160,5 +167,10 @@ async function boot() {
 boot().catch((e) => { console.error(e); loading.fail(); });
 
 // wire up the Play button (also unlocks audio, which iPads require)
-ui.onPlay(() => { unlock(); partyPlayers().forEach(startSession); game.stars = 0; game.eaten = 0; game.current.startPlay && game.current.startPlay(); });   // a fresh run: tunnel stars and eaten candy start at zero
+ui.onPlay(() => {
+  unlock(); partyPlayers().forEach(startSession); game.stars = 0; game.eaten = 0;   // tunnel stars and eaten candy start at zero
+  const ch = game.current?.name === 'beach' ? savedChapter() : null;
+  if (ch) { game.started = true; formsFor(ch); game.goto(ch); return; }           // carry on from the chapter they were in
+  game.current.startPlay && game.current.startPlay();
+});
 export { playMusic, stopMusic };

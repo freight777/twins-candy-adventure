@@ -1,4 +1,4 @@
-// Uni and Mermaid keep a run in progress: one tap on the house, come back, press Play, and the hero is where she was, with her
+// Uni and Mermaid keep a run in progress (Candy keeps the chapter it was in): one tap on the house, come back, press Play, and the hero is where she was, with her
 // friends and stars. Run: npm run test:resume   (needs: cd tools && npm install). Uses installed Edge or Chrome if there is one.
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -52,5 +52,22 @@ for (const [page, name] of [['uni.html', 'uniGame'], ['mermaid.html', 'mermaidGa
   assert.deepEqual(errors, [], `${page}: no script errors`); checks++;
   await ctx.close();
 }
+// Candy: the chapter (cat room, candy room, board) is kept, and Play carries on there
+{
+  const ctx = await browser.newContext({ viewport: { width: 1180, height: 820 }, hasTouch: true, serviceWorkers: 'block' }), p = await ctx.newPage(), errors = [];
+  p.on('pageerror', (e) => errors.push(String(e).slice(0, 160)));
+  const title = () => p.waitForFunction(() => window.game?.current?.name === 'beach' && !document.getElementById('title').classList.contains('hidden'), null, { timeout: 120_000 });
+  const play = async () => { await p.evaluate(() => document.getElementById('play').click()); await p.waitForTimeout(4000); return p.evaluate(() => window.game.current.name); };
+  await p.goto(`${base}/candy.html`, { waitUntil: 'domcontentloaded', timeout: 60_000 }); await title();
+  await p.evaluate(() => { localStorage.setItem('ae:run:candy', JSON.stringify({ at: Date.now(), scene: 'chocolate' })); });
+  await p.reload({ waitUntil: 'domcontentloaded' }); await title();
+  assert.equal(await play(), 'chocolate', 'candy: Play carries on in the candy room'); checks++;
+  assert.equal(JSON.parse(await p.evaluate(() => localStorage.getItem('ae:run:candy'))).scene, 'chocolate', 'candy: the chapter is still kept'); checks++;
+  await p.evaluate(() => { localStorage.setItem('ae:run:candy', JSON.stringify({ at: Date.now() - 7 * 3600e3, scene: 'board' })); });
+  await p.reload({ waitUntil: 'domcontentloaded' }); await title();
+  assert.notEqual(await play(), 'board', 'candy: a chapter from yesterday starts fresh at the beach'); checks++;
+  assert.deepEqual(errors, [], 'candy: no script errors'); checks++;
+  await ctx.close();
+}
 await browser.close(); await server.close();
-console.log(`resume ok (${checks} checks: Uni and Mermaid keep a run after Home and start fresh after 6 hours)`);
+console.log(`resume ok (${checks} checks: Uni and Mermaid keep a run after Home, Candy keeps its chapter, and old runs start fresh)`);
