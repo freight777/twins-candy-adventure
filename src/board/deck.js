@@ -135,7 +135,7 @@ export function createBoardGame(cfg) {
       f.u.root.position.copy(G.hero.root.position).add(side(pathTan(S.u)).multiplyScalar((f.side || 1) * 3));
     }
     S.housesDone = new Set(r.houses || []);
-    if (r.stars) addStars(r.stars);
+    if (r.stars) { S.stars = r.stars; ui.score(S.stars); }                 // quietly: no "full frame" cheer for stars already won
     if (hooks.resume) hooks.resume(r);                                       // the game's own run state (Mermaid: friends helped)
   }
   function placeHero(u) { const p = pathPos(u), t = pathTan(u); G.hero.root.position.copy(p); G.hero.root.rotation.set(0, Math.atan2(t.x, t.z), 0); S.u = u; }
