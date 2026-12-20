@@ -1,5 +1,6 @@
 import './style.css';
 import { loading } from './engine/loading.js';
+import { compileGently } from './engine/compile.js';
 import { holdGate, homeGate } from './engine/gate.js';
 import * as THREE from 'three';
 import { createPipeline } from './engine/pipeline.js';
@@ -142,9 +143,10 @@ pmusic.onclick = () => {
 };
 
 // ---- main loop (the pipeline also steps the quality down/up if the iPad is struggling or has room to spare) ----
+let booting = true;                                                  // true until the loading screen goes
 gfx.start((dt) => {
   const s = game.current;
-  if (!s) return false;
+  if (!s || booting) return false;                                   // (nothing to draw behind the loading screen)
   s.update(dt);
   gfx.setScene(s.scene, s.camera);
 });
@@ -161,6 +163,8 @@ async function boot() {
   game.current.name = 'beach';
   resize();
   game.current.enter();
+  await compileGently(renderer, game.current.scene, game.current.camera, { target: gfx.composer.readBuffer, onProgress: (k) => loading.set(.9 + .09 * k) });   // shaders now, not on the first frame
+  booting = false;
   loading.done();
   later = preloadAssets(renderer, MODEL_LIST.filter((n) => !BEACH_MODELS.includes(n)), { hdr: ['candy', 'castle'] });
 }

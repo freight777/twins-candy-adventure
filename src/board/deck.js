@@ -5,6 +5,7 @@
 // friends, the camera, idle hints, taps, the houses and restarting live here once.
 import * as THREE from 'three';
 import { loading } from '../engine/loading.js';
+import { compileGently } from '../engine/compile.js';
 import { homeGate } from '../engine/gate.js';
 import { createPipeline } from '../engine/pipeline.js';
 import { Q } from '../engine/quality.js';
@@ -470,6 +471,7 @@ export function createBoardGame(cfg) {
     const tag = cfg.houses ? 'button' : 'div';
     $('#friends').innerHTML = [...cfg.friends, cfg.twin].map((f, i) => `<${tag} class="fr" data-i="${i}" style="--c:${f.css}" title="${f.name}${cfg.houses ? "'s house" : ''}">${f.emoji}</${tag}>`).join('');
     if (cfg.houses) document.querySelectorAll('.fr').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); unlock(); visit(+b.dataset.i); }));
+    await compileGently(gfx.renderer, scene, camera, { target: gfx.composer.readBuffer, onProgress: (k) => loading.set(.9 + .09 * k) });   // shaders now, not on the first frame
     loading.done();
     S.mode = 'title'; ui.show('#title');
   }
@@ -484,7 +486,7 @@ export function createBoardGame(cfg) {
   }
   G.start = () => {
     gfx.start((dt) => {
-      if (!G.W) return false;
+      if (!G.W || S.mode === 'boot') return false;                       // (nothing to draw behind the loading screen)
       // (no bloom indoors: a bright little room is mostly above the bloom threshold and turned into pink-white haze)
       gfx.bloomPass.enabled = Q.bloom && !S.house;
       if (S.house) { S.house.update(dt); gfx.setScene(S.house.scene, S.house.camera); }

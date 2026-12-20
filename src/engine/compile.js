@@ -23,16 +23,16 @@ export async function compileGently(renderer, scene, camera, { onProgress, maxMs
     const k = [].concat(o.material).map((m) => m.uuid).join() + (o.isInstancedMesh ? 'i' : '') + (o.isSkinnedMesh ? 's' : '') + (o.receiveShadow ? 'r' : '') + (o.geometry?.attributes?.color ? 'c' : '');
     if (!seen.has(k)) { seen.add(k); list.push(o); }
   });
-  const t0 = performance.now();
+  const t0 = performance.now(); let since = t0;
   for (let i = 0; i < list.length && performance.now() - t0 < maxMs; i++) {
     const was = renderer.getRenderTarget(); renderer.setRenderTarget(target);
     try {
-      await renderer.compileAsync(list[i], camera, scene);
+      renderer.compile(list[i], camera, scene);
       // some drivers only really build a program when it is first used: use it now, while the loading screen is up
       for (const m of [].concat(list[i].material)) renderer.properties.get(m).currentProgram?.getUniforms?.();
     } catch { /* the first frame compiles it instead */ }
     renderer.setRenderTarget(was);
-    onProgress?.((i + 1) / list.length);
-    await BREATH();
+    if (performance.now() - since > 40) { onProgress?.((i + 1) / list.length); await BREATH(); since = performance.now(); }   // a breath every ~40 ms of work
   }
+  onProgress?.(1);
 }
