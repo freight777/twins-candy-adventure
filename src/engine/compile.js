@@ -23,16 +23,23 @@ export async function compileGently(renderer, scene, camera, { onProgress, maxMs
     const k = [].concat(o.material).map((m) => m.uuid).join() + (o.isInstancedMesh ? 'i' : '') + (o.isSkinnedMesh ? 's' : '') + (o.receiveShadow ? 'r' : '') + (o.geometry?.attributes?.color ? 'c' : '');
     if (!seen.has(k)) { seen.add(k); list.push(o); }
   });
-  const t0 = performance.now(); let since = t0;
+  const t0 = performance.now(), progs = new Set(); let since = t0;
+  const breathe = async (k) => { if (performance.now() - since > 40) { onProgress?.(k); await BREATH(); since = performance.now(); } };   // a breath every ~40 ms of work
+  // 1. hand every shader to the driver: where it can (most can), it builds them side by side on its own threads
   for (let i = 0; i < list.length && performance.now() - t0 < maxMs; i++) {
     const was = renderer.getRenderTarget(); renderer.setRenderTarget(target);
     try {
       renderer.compile(list[i], camera, scene);
-      // some drivers only really build a program when it is first used: use it now, while the loading screen is up
-      for (const m of [].concat(list[i].material)) renderer.properties.get(m).currentProgram?.getUniforms?.();
+      for (const m of [].concat(list[i].material)) { const p = renderer.properties.get(m).currentProgram; if (p) progs.add(p); }
     } catch { /* the first frame compiles it instead */ }
     renderer.setRenderTarget(was);
-    if (performance.now() - since > 40) { onProgress?.((i + 1) / list.length); await BREATH(); since = performance.now(); }   // a breath every ~40 ms of work
+    await breathe(.5 * (i + 1) / list.length);
   }
+  // 2. wait for them without blocking the page
+  const waiting = () => [...progs].filter((p) => !p.isReady()).length;
+  for (let left = waiting(); left && performance.now() - t0 < maxMs; left = waiting()) { onProgress?.(.5 + .4 * (1 - left / progs.size)); await new Promise((r) => setTimeout(r, 30)); }
+  // 3. use each once now (some drivers only really finish a program when it is first used), while the loading screen is up
+  let i = 0;
+  for (const p of progs) { try { p.getUniforms(); } catch { /* the first frame instead */ } await breathe(.9 + .1 * (++i / progs.size)); }
   onProgress?.(1);
 }
