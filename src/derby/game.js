@@ -1,5 +1,6 @@
 import './derby.css';
 import { loading } from '../engine/loading.js';
+import { compileGently } from '../engine/compile.js';
 import { homeGate } from '../engine/gate.js';
 import * as THREE from 'three';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
@@ -146,7 +147,7 @@ async function boot() {
   blobB = mkBlob(); blobP = mkBlob();
   camera.position.set(0, 5.2, 12); camera.lookAt(camLook); scene.environment = env.night; applyTime(prefs.time, null);
   collectDepthSkip();
-  try { await Promise.race([renderer.compileAsync(scene, camera), new Promise((r) => setTimeout(r, 4000))]); } catch { /* the first frame will compile instead */ }       // build the shaders now, behind the loading screen, so the first frames are smooth
+  await compileGently(renderer, scene, camera, { target: pipe.composer.readBuffer, onProgress: (k) => loading.set(.85 + .14 * k) });       // build the shaders now, behind the loading screen, so the first frames are smooth
   loading.done();
   S.state = 'title'; taps(false); show('#title'); $('#helper').textContent = `Helper arrows: ${prefs.helper ? 'ON' : 'OFF'}`; gfxLabel();
   if (prefs.time === 'day') setTime('day');
@@ -369,7 +370,7 @@ function groundShadow(blob, rig) {
 }
 
 pipe.start((real) => {
-  if (!stadium || !batter || !pitcher) return false;
+  if (!stadium || !batter || !pitcher || S.state === 'boot') return false;   // (nothing to draw behind the loading screen: drawing now would build every shader at once)
   if (S.stop) { S.stop.t += real; const k = S.stop.t; S.timeScale = k < .11 ? .08 : lerp(.08, 1, clamp((k - .11) / .32, 0, 1)); if (k > .45) { S.timeScale = 1; S.stop = null; } }   // hit-stop
   S.punch = Math.max(0, S.punch - real * 3.2);
   update(real * S.timeScale);

@@ -6,6 +6,7 @@
 // the way to the chute. Everything you see is physical: the toys are rigid bodies, the claw is a chrome solenoid on a gantry.
 import './claw.css';
 import { loading } from '../engine/loading.js';
+import { compileGently } from '../engine/compile.js';
 import { homeGate } from '../engine/gate.js';
 import * as THREE from 'three';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
@@ -158,7 +159,7 @@ async function boot() {
   let lastThud = 0; phys.onImpact = (t, v) => { if (v > 1.1) t.userData.squish = Math.min(1, Math.max(t.userData.squish || 0, v / 3)); const now = performance.now(); if (now - lastThud < 90 || S.state === 'boot') return; lastThud = now; sfx.thud(Math.min(1, v / 2.5) * .8); }; shelf = buildShelf(scene); shelf.merge(); tick();
   pipe.applyTier(); collectDepthSkip();
   placeCamera(1);
-  try { await Promise.race([renderer.compileAsync(scene, camera), new Promise((r) => setTimeout(r, 5000))]); } catch { /* compiles on the first frame instead */ }
+  await compileGently(renderer, scene, camera, { target: pipe.composer.readBuffer, onProgress: (k) => loading.set(.75 + .24 * k) });   // the shaders, one object at a time (engine/compile.js)
   tick(); loading.done();
   S.state = 'title'; showTitle();
 }
@@ -774,6 +775,7 @@ function renderClawCam() {
   renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, innerHeight); renderer.shadowMap.autoUpdate = au;
 }
 let frameNo = 0; renderer.shadowMap.autoUpdate = false;
-pipe.start((dt, raw) => { if (!machine || !phys) return false; try { update(dt); } catch (e) { reportOnce(e); } renderer.shadowMap.needsUpdate = (frameNo++ & 1) === 0 || Q.name === 'high'; try { pipe.render(raw); renderClawCam(); } catch (e) { reportOnce(e); renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, innerHeight); } return false; });   // shadows: every other frame on the iPad
+pipe.start((dt, raw) => { if (!machine || !phys || S.state === 'boot') return false;   // (nothing to draw behind the loading screen: drawing now would build every shader at once)
+ try { update(dt); } catch (e) { reportOnce(e); } renderer.shadowMap.needsUpdate = (frameNo++ & 1) === 0 || Q.name === 'high'; try { pipe.render(raw); renderClawCam(); } catch (e) { reportOnce(e); renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, innerHeight); } return false; });   // shadows: every other frame on the iPad
 window.claw = { S, scene, openShelf, keepToys, THREE, renderClawCam: () => renderClawCam(), camera, renderer, pipe, get machine() { return machine; }, get phys() { return phys; }, step: (dt = 1 / 60) => update(dt), chooseTheme, chooseLevel, pressDrop, passes: { gtao, bokeh, grade }, Q, sparkly: makeSparkly, kinds: { unicorn, mermaid, star, heart, rainbow, starfish, shell, fish, bunny, kitty, seahorse, octopus, dragon, turtle } };
 boot().catch((e) => { console.error(e); loading.fail(); });
