@@ -65,7 +65,7 @@ if (isNewDevice()) picker(true);
 function badges() {
   document.querySelectorAll('.game .badge').forEach((b) => b.remove());
   const got = new Set(allKids().flatMap(([, k]) => k.stickers.map((id) => id)));
-  ['candy', 'uni', 'mermaid', 'derby', 'princess', 'plinko', 'match', 'shelf', 'claw'].forEach((g) => {
+  ['candy', 'uni', 'mermaid', 'derby', 'princess', 'plinko', 'match', 'shelf', 'claw', 'books'].forEach((g) => {
     const n = STICKERS.filter((s) => s.game === g && got.has(s.id)).length, card = document.querySelector(`.game.${g}`);
     if (n && card) card.insertAdjacentHTML('beforeend', `<span class="badge" aria-label="${n} stickers">${'<i></i>'.repeat(n)}</span>`);
   });

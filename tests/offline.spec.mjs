@@ -26,6 +26,7 @@ const PAGES = {
   candy: ['candy.html'], uni: ['uni.html'], mermaid: ['mermaid.html'], derby: ['derby.html'], princess: ['princess.html'], plinko: ['plinko.html'],
   claw: ['claw.html'], match: ['match.html', 'match.html?level=40&theme=mermaid&seed=3'],
   shelf: ['shelf.html', 'shelf.html?book=maze-ocean&n=3', 'shelf.html?book=ispy-cars&n=3', 'shelf.html?book=sticker-dinosaurs&n=3', 'shelf.html?book=score-gameday&n=3'],
+  books: ['books.html', 'books.html#santa'],
   vehicles: ['vehicles/index.html'],
 };
 const only = process.argv[2];

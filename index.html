@@ -35,6 +35,7 @@
     .game.away .art::after { content: '🔒'; position: absolute; top: 10px; right: 14px; font-size: 26px; opacity: .85; }
     .match .art { background: linear-gradient(135deg, #ffd9f1, #c7b3ff 50%, #2a7fd0); }
     .shelf .art { background: linear-gradient(135deg, #f6e7c8, #d9a46a); }
+    .books .art { background: linear-gradient(135deg, #fff3d6, #ffb3dc 55%, #8fd8ff); }
     .label { padding: 14px 16px 18px; text-align: center; font-size: clamp(22px, 4vw, 32px); font-weight: 700; line-height: 1.1; }
     .label small { display: block; margin-top: 4px; font-size: .62em; font-weight: 500; color: #9b6bb0; }
     #stickerbook { position: fixed; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); width: 76px; height: 76px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 42px; text-decoration: none; box-shadow: 0 6px 0 #0002; z-index: 3; animation: book-bob 2.4s ease-in-out infinite; }
@@ -73,6 +74,10 @@
   <main>
     <h1>Fun <span id="amp">&amp;</span><br>Games</h1>
     <div class="games">
+      <a class="game books" href="./books.html">
+        <div class="art">&#128218;&#129412;&#129500;&#8205;&#9792;&#65039;</div>
+        <div class="label">Little Library<small>books you can read!</small></div>
+      </a>
       <a class="game candy" href="./candy.html">
         <div class="art">&#127852;&#127846;&#127853;</div>
         <div class="label">Candy Adventure<small>beach &middot; candy room &middot; board game</small></div>

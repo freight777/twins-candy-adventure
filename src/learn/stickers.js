@@ -28,6 +28,8 @@ export const STICKERS = [
   S('shelf-album', '\u{1F5BC}\uFE0F', 'Picture album', 'shelf', 'Finish ten sticker pictures for the Sticker Album'),
   S('claw-first', '\u{1F9F8}', 'First toy', 'claw', 'Win a toy in the Claw Machine'),
   S('claw-ten', '\u{1F3AA}', 'Toy shelf', 'claw', 'Have ten toys on your Claw Machine shelf'),
+  S('book-first', '\u{1F4D6}', 'First book', 'books', 'Read a whole book in the Little Library'),
+  S('book-all', '\u{1F41B}', 'Bookworm', 'books', 'Read every book in the Little Library'),
   // learning: every new reading or math level (only real first-try answers move a level)
   ...['\u{1F4D7}', '\u{1F4D8}', '\u{1F4D9}', '\u{1F4D5}', '\u{1F4D3}', '\u{1F4DA}'].map((e, i) => S(`reading-${i + 1}`, e, `Reading star ${i + 1}`, 'learn', `Reach reading level ${i + 1}`)),
   ...['\u{1F522}', '➕', '➖', '\u{1F51F}', '\u{1F9EE}', '\u{1F4AF}'].map((e, i) => S(`math-${i + 1}`, e, `Math star ${i + 1}`, 'learn', `Reach math level ${i + 1}`)),

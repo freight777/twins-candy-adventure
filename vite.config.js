@@ -11,7 +11,7 @@ export default defineConfig({
   build: {
     chunkSizeWarningLimit: 1500,
     // index.html is the games menu; each game is its own page (candy.html, princess.html, ...)
-    rollupOptions: { input: { hub: page('index.html'), candy: page('candy.html'), princess: page('princess.html'), uni: page('uni.html'), mermaid: page('mermaid.html'), derby: page('derby.html'), claw: page('claw.html'), plinko: page('plinko.html'), match: page('match.html'), shelf: page('shelf.html'), progress: page('progress.html'), stickers: page('stickers.html'), about: page('about.html') } },
+    rollupOptions: { input: { hub: page('index.html'), candy: page('candy.html'), princess: page('princess.html'), uni: page('uni.html'), mermaid: page('mermaid.html'), derby: page('derby.html'), claw: page('claw.html'), plinko: page('plinko.html'), match: page('match.html'), shelf: page('shelf.html'), progress: page('progress.html'), stickers: page('stickers.html'), about: page('about.html'), books: page('books.html') } },
   },
   plugins: [
     // Offline: a Workbox service worker installs the pages, the code and the fonts at once and keeps each game's files the first

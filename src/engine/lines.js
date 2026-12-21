@@ -5,6 +5,7 @@
 import { WORDS } from '../learn/words.js';
 import { UNITS, SOUND_TEXT } from '../learn/code.js';
 import { STICKERS } from '../learn/stickers.js';
+import { PICS } from '../books/pics.js';
 
 /** speaker -> [Kokoro voice, speed]. Different timbres, not just pitches. */
 export const VOICES = {
@@ -64,6 +65,9 @@ P('cat_can_you_eat', 'Can you eat', 'cat'); P('cat_candies', 'candies?', 'cat');
 P('catch_the', 'Catch the'); P('things', 'things!');
 P('pick_a_card', 'Pick a card!', 'counter');
 P('bedtime_soon', "It's getting late. Time for sleep soon!");
+// the Library: the name of each picture that stands in for a long word (said when it is tapped), and the page turns
+Object.entries(PICS).forEach(([k, [, name]]) => add(`bk_${k}`, name, 'counter'));
+P('bk_the_end', 'The end!'); P('bk_you_read_it', 'You read the whole book!');
 P('new_sticker', 'A new sticker!'); STICKERS.forEach((s) => add(`stk_${s.id}`, `${s.name}!`, 'narrator'));
 P('which_cookie_is', 'Which cookie is a'); ['circle', 'triangle', 'square', 'rectangle', 'hexagon'].forEach((s) => add(`shape_${s}`, s, 'counter'));
 P('find_shape_with', 'Find the shape with'); P('sides', 'sides.');

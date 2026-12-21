@@ -55,6 +55,7 @@ export const GAMES = {
   claw: ['voice:narrator'],
   match: ['match', 'voice:uni', 'voice:narrator'],
   shelf: ['shelf', 'shelf-art', 'shelf-stickers', 'voice:announcer'],
+  books: ['voice:snd', 'voice:bk'],
 };
 export const groupsOf = (game) => [...(GAMES[game] || []), ...ALWAYS];
 /** a game, when it opens: keep the rest of its own files quietly */

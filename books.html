@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="A&amp;E Games" />
+  <meta name="theme-color" content="#fff3d6" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon-ae.png" />
+  <link rel="icon" type="image/png" href="./icon-ae-192.png" />
+  <title>Little Library</title>
+</head>
+<body>
+  <section id="shelf">
+    <a id="home" href="./" aria-label="All games">&#127968;</a>
+    <h1>&#128218;</h1>
+    <div class="row" id="set1"></div>
+    <div class="row" id="set2"></div>
+  </section>
+  <section id="reader" hidden>
+    <button id="close" aria-label="Back to the books">&#128218;</button>
+    <div id="dots"></div>
+    <div id="art" data-nofluent></div>
+    <div id="card"><span id="turn" aria-hidden="true"></span><p id="text" class="readable" data-nofluent></p></div>
+    <button id="prev" class="nav" aria-label="Back a page"><svg viewBox="0 0 40 40" width="1em" height="1em" aria-hidden="true"><path d="M28 6 10 20l18 14z" fill="currentColor" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></svg></button>
+    <button id="next" class="nav" aria-label="Next page"><svg viewBox="0 0 40 40" width="1em" height="1em" aria-hidden="true"><path d="M12 6l18 14-18 14z" fill="currentColor" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></svg></button>
+  </section>
+  <script type="module" src="/src/books/reader.js"></script>
+</body>
+</html>
