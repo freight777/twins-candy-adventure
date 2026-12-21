@@ -1,7 +1,7 @@
 // The Library's promise: a child at the end of CKLA K Unit 5 can read every word of every book alone.
 //   - every word is a 2-3 letter decodable word or a tricky word she knows; 4-letter blend words only in "stretch" books,
 //     and only about one word in ten there; every longer word is a picture
-//   - every picture has a name (and a recorded clip), all text is lowercase, every page has a picture and text
+//   - each book is about 25 pages and 150+ words (10-15 minutes sounding out); every picture has a name (and a recorded clip), all text is lowercase, every page has a picture and text
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,7 +18,7 @@ BOOKS.forEach((b, i) => {
   if (ids.has(b.id)) problems.push(`${b.id}: id used twice`); ids.add(b.id);
   if (b.stretch && firstStretch < 0) firstStretch = i;
   if (!b.stretch && firstStretch >= 0) problems.push(`${b.id}: a book without stretch words comes after the stretch books`);
-  if (!b.pages?.length || b.pages.length < 6) problems.push(`${b.id}: too few pages`);
+  if (!b.pages?.length || b.pages.length < 22) problems.push(`${b.id}: too few pages (${b.pages.length}; aim for about 25)`);
   const ws = wordsOf(b), stretch = ws.filter((w) => w.kind === 'stretch');
   for (const w of ws) if (!w.kind) problems.push(`${b.id}: "${w.word}" cannot be sounded out at this level (make it a picture or change it)`);
   if (stretch.length && !b.stretch) problems.push(`${b.id}: stretch words in an early book: ${stretch.map((w) => w.word).join(', ')}`);
@@ -30,6 +30,7 @@ BOOKS.forEach((b, i) => {
   }
   b.pages.forEach((p, n) => { if (!p.text || !p.art) problems.push(`${b.id} page ${n + 1}: needs text and art`); });
   for (const k of picsOf(b)) if (!LINES[`bk_${k}`]) problems.push(`${b.id}: picture "${k}" has no voice line`);
+  if (ws.length < 150) problems.push(`${b.id}: only ${ws.length} words (aim for 150-230, 10-15 minutes)`);
   b.words = ws; b.stretchCount = stretch.length;
 });
 // every sound a word can be sounded out with has a recorded clip

@@ -19,7 +19,9 @@ import { keepGame } from '../engine/offline.js';
 const $ = (s) => document.querySelector(s);
 const KEY = keyFor('ae:books');
 const done = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch { /* private mode */ } };
+const MARKS = keyFor('ae:books:at');                    // the bookmark: the page each unfinished book was left on
+const marks = (() => { try { return JSON.parse(localStorage.getItem(MARKS)) || {}; } catch { return {}; } })();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(done)); localStorage.setItem(MARKS, JSON.stringify(marks)); } catch { /* private mode */ } };
 keepGame('books');                                        // letter sounds and picture names, kept for the plane
 tapHome($('#home'));
 
@@ -44,13 +46,13 @@ function shelf() {
   const card = (b) => `<button class="cover scene-${b.scene}" data-id="${b.id}">
       <span class="c-art">${artHTML(b.cover)}</span>
       <span class="c-title readable" data-nofluent>${textHTML(b.title)}</span>
-      ${done[b.id] ? '<span class="c-star">⭐</span>' : ''}</button>`;
+      ${done[b.id] ? '<span class="c-star">⭐</span>' : ''}${marks[b.id] ? `<span class="c-mark" aria-label="bookmark">🔖</span><span class="c-prog"><b style="width:${Math.round((100 * marks[b.id]) / b.pages.length)}%"></b></span>` : ''}</button>`;
   $('#set1').innerHTML = BOOKS.filter((b) => !b.stretch).map(card).join('');
   $('#set2').innerHTML = BOOKS.filter((b) => b.stretch).map(card).join('');
 }
 $('#shelf').addEventListener('click', (e) => {
   const c = e.target.closest('.cover'); if (!c) return;
-  unlock(); sfx.pop(); open(c.dataset.id);
+  unlock(); sfx.pop(); open(c.dataset.id, marks[c.dataset.id] || 0);   // a long book opens where it was left
 });
 
 // ---------------------------------------------------------------- reading
@@ -71,7 +73,9 @@ function show(n) {
   stopSpeech();
   const pages = book.pages; page = Math.max(0, Math.min(pages.length, n));
   const end = page === pages.length;
-  $('#dots').innerHTML = pages.map((_, i) => `<i class="${i === page ? 'on' : i < page ? 'past' : ''}"></i>`).join('');
+  $('#dots').innerHTML = `<b style="width:${(100 * page) / pages.length}%"></b>`;   // how far through the book
+  if (end) delete marks[book.id]; else if (page > 0) marks[book.id] = page; else delete marks[book.id];
+  save();
   $('#prev').style.visibility = page > 0 ? 'visible' : 'hidden';
   $('#next').style.visibility = end ? 'hidden' : 'visible';
   const card = $('#card'); card.classList.toggle('end', end);
@@ -136,5 +140,5 @@ function bounce(el) { el.classList.remove('bounce'); void el.offsetWidth; el.cla
 // ---------------------------------------------------------------- start
 shelf();
 const start = location.hash.slice(1);
-if (start && BOOKS.some((b) => b.id === start)) open(start);
+if (start && BOOKS.some((b) => b.id === start)) open(start, marks[start] || 0);
 if (import.meta.env.DEV) window.books = { open, show, closeBook, BOOKS, get page() { return page; } };
