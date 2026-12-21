@@ -92,3 +92,5 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .scene-beach { background: linear-gradient(#8fd8ff 0 45%, #5fc8f0 45% 58%, #ffe6a8 58%); }
 .scene-night { background: linear-gradient(#2d2a6b, #6b5bb0 70%, #c9b6ff); }
 .scene-night #dots { background: #ffffff40; }
+
+.nb { white-space: nowrap; }                       /* "bop!" stays together at the end of a line */

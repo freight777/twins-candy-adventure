@@ -12,12 +12,14 @@ import { LINES } from '../src/engine/lines.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const problems = [];
+const CSS = fs.readFileSync(path.join(ROOT, 'src/books/books.css'), 'utf8');
 const ids = new Set();
 let firstStretch = -1;
 BOOKS.forEach((b, i) => {
   if (ids.has(b.id)) problems.push(`${b.id}: id used twice`); ids.add(b.id);
+  if (!CSS.includes(`.scene-${b.scene}`)) problems.push(`${b.id}: no colours for scene "${b.scene}" in books.css`);
   if (b.stretch && firstStretch < 0) firstStretch = i;
-  if (!b.stretch && firstStretch >= 0) problems.push(`${b.id}: a book without stretch words comes after the stretch books`);
+  if (!b.stretch && !b.game && firstStretch >= 0) problems.push(`${b.id}: a book without stretch words comes after the stretch books`);
   if (!b.pages?.length || b.pages.length < 22) problems.push(`${b.id}: too few pages (${b.pages.length}; aim for about 25)`);
   const ws = wordsOf(b), stretch = ws.filter((w) => w.kind === 'stretch');
   for (const w of ws) if (!w.kind) problems.push(`${b.id}: "${w.word}" cannot be sounded out at this level (make it a picture or change it)`);
@@ -29,6 +31,8 @@ BOOKS.forEach((b, i) => {
     for (const [, k] of String(p).matchAll(/\{([a-z_]+)\}/g)) if (!PICS[k]) problems.push(`${b.id}: no picture "${k}"`);
   }
   b.pages.forEach((p, n) => { if (!p.text || !p.art) problems.push(`${b.id} page ${n + 1}: needs text and art`); });
+  // a story, not a draft: no "..." half-sentences
+  b.pages.forEach((p, n) => { if (p.text.includes('..')) problems.push(`${b.id} page ${n + 1}: '...' in "${p.text}" (say it plainly)`); });
   for (const k of picsOf(b)) if (!LINES[`bk_${k}`]) problems.push(`${b.id}: picture "${k}" has no voice line`);
   if (ws.length < 150) problems.push(`${b.id}: only ${ws.length} words (aim for 150-230, 10-15 minutes)`);
   b.words = ws; b.stretchCount = stretch.length;

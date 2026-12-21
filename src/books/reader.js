@@ -34,12 +34,17 @@ const artHTML = (s) => String(s).split(/(\{[a-z_]+\})/).filter(Boolean).map((p) 
   return [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(p)].map((g) => `<i>${g.segment}</i>`).join('');
 }).join('');
 /** a line of text: every word a button made of letters, every picture a button */
-const textHTML = (t) => tokens(t).map((x) => {
+const tokenHTML = (x) => {
   if (x.word) return `<b class="w ${kind(x.word)}" data-w="${x.word}">${[...x.word].map((c) => `<u>${c}</u>`).join('')}</b>`;
   if (x.pic) return `<b class="pic" data-pic="${x.pic}" aria-label="${PICS[x.pic][1]}">${picHTML(x.pic)}</b>`;
-  if (x.punct) return `<span class="p">${x.punct}</span>`;
-  return ' ';
-}).join('');
+  return `<span class="p">${x.punct}</span>`;
+};
+/** dialogue in curly quotes; a word and the punctuation touching it ("bop!", “yes) never split across lines */
+const textHTML = (t) => {
+  const groups = [[]];
+  for (const x of tokens(String(t).replace(/"([^"]*)"/g, '“$1”'))) { if (x.space) groups.push([]); else groups.at(-1).push(tokenHTML(x)); }
+  return groups.filter((g) => g.length).map((g) => (g.length > 1 ? `<span class="nb">${g.join('')}</span>` : g[0])).join(' ');
+};
 
 // ---------------------------------------------------------------- the shelf
 function shelf() {
@@ -47,8 +52,9 @@ function shelf() {
       <span class="c-art">${artHTML(b.cover)}</span>
       <span class="c-title readable" data-nofluent>${textHTML(b.title)}</span>
       ${done[b.id] ? '<span class="c-star">⭐</span>' : ''}${marks[b.id] ? `<span class="c-mark" aria-label="bookmark">🔖</span><span class="c-prog"><b style="width:${Math.round((100 * marks[b.id]) / b.pages.length)}%"></b></span>` : ''}</button>`;
-  $('#set1').innerHTML = BOOKS.filter((b) => !b.stretch).map(card).join('');
-  $('#set2').innerHTML = BOOKS.filter((b) => b.stretch).map(card).join('');
+  $('#set0').innerHTML = BOOKS.filter((b) => b.game).map(card).join('');                 // stories from their own games
+  $('#set1').innerHTML = BOOKS.filter((b) => !b.game && !b.stretch).map(card).join('');
+  $('#set2').innerHTML = BOOKS.filter((b) => !b.game && b.stretch).map(card).join('');
 }
 $('#shelf').addEventListener('click', (e) => {
   const c = e.target.closest('.cover'); if (!c) return;
